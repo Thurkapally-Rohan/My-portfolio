@@ -1,96 +1,45 @@
 
-// ==================================
-// 1. SELECT HTML ELEMENTS
-// ==================================
-
-const sections = document.querySelectorAll(".section");
-
+const sections = document.querySelectorAll(".page-section[id]");
 const navLinks = document.querySelectorAll(".navigation a");
 
-
-// ==================================
-// 2. SCROLL SPY
-// ==================================
-
-const observer = new IntersectionObserver(
-
+// Observe sections as they enter the visible area
+const sectionObserver = new IntersectionObserver(
     (entries) => {
 
         entries.forEach((entry) => {
 
-            if (entry.isIntersecting) {
+            if (!entry.isIntersecting) return;
 
-                const currentSection = entry.target.id;
+            const currentId = entry.target.id;
 
-                // Remove active class from all links
-                navLinks.forEach((link) => {
+            navLinks.forEach((link) => {
 
-                    link.classList.remove("active");
+                const active =
+                    link.getAttribute("href") === `#${currentId}`;
 
-                });
+                link.classList.toggle("active", active);
 
-                // Find the matching navigation link
-                const activeLink = document.querySelector(
-                    `.navigation a[href="#${currentSection}"]`
-                );
-
-                // Add active class
-                if (activeLink) {
-
-                    activeLink.classList.add("active");
-
+                if (active) {
+                    link.setAttribute("aria-current", "location");
+                } else {
+                    link.removeAttribute("aria-current");
                 }
 
-            }
+            });
 
         });
 
     },
-
     {
         root: null,
-        threshold: 0.35
+        rootMargin: "-25% 0px -55% 0px",
+        threshold: 0
     }
-
 );
 
-
-// ==================================
-// 3. OBSERVE ALL SECTIONS
-// ==================================
-
+// Start observing every section
 sections.forEach((section) => {
-
-    observer.observe(section);
-
+    sectionObserver.observe(section);
 });
 
-
-// ==================================
-// 4. SMOOTH NAVIGATION
-// ==================================
-
-navLinks.forEach((link) => {
-
-    link.addEventListener("click", (event) => {
-
-        event.preventDefault();
-
-        const targetId = link.getAttribute("href");
-
-        const targetSection = document.querySelector(targetId);
-
-        if (targetSection) {
-
-            targetSection.scrollIntoView({
-
-                behavior: "smooth",
-                block: "start"
-
-            });
-
-        }
-
-    });
-
-});
+      
