@@ -1,45 +1,28 @@
 
-const sections = document.querySelectorAll(".page-section[id]");
-const navLinks = document.querySelectorAll(".navigation a");
+const card = document.getElementById("tiltCard");
 
-// Observe sections as they enter the visible area
-const sectionObserver = new IntersectionObserver(
-    (entries) => {
+if (card) {
+    const visual = card.parentElement;
 
-        entries.forEach((entry) => {
+    visual.addEventListener("mousemove", (event) => {
+        const rect = visual.getBoundingClientRect();
 
-            if (!entry.isIntersecting) return;
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
 
-            const currentId = entry.target.id;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
 
-            navLinks.forEach((link) => {
+        const rotateY = (x - centerX) / 20;
+        const rotateX = (centerY - y) / 20;
 
-                const active =
-                    link.getAttribute("href") === `#${currentId}`;
+        card.style.transform =
+            `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    });
 
-                link.classList.toggle("active", active);
-
-                if (active) {
-                    link.setAttribute("aria-current", "location");
-                } else {
-                    link.removeAttribute("aria-current");
-                }
-
-            });
-
-        });
-
-    },
-    {
-        root: null,
-        rootMargin: "-25% 0px -55% 0px",
-        threshold: 0
-    }
-);
-
-// Start observing every section
-sections.forEach((section) => {
-    sectionObserver.observe(section);
-});
+    visual.addEventListener("mouseleave", () => {
+        card.style.transform = "rotateX(0deg) rotateY(0deg)";
+    });
+}
 
       
